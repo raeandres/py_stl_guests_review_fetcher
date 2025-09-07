@@ -1,12 +1,39 @@
 version: '3.8'
 
 services:
+  mongodb:
+    image: mongo:7.0
+    container_name: airbnb_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DB}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - airbnb_network
+
   scraper:
     build: .
+    container_name: airbnb_scraper
     ports:
       - "8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
-    volumes:
-      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+    networks:
+      - airbnb_network
     restart: unless-stopped
+
+volumes:
+  mongodb_data:
+
+networks:
+  airbnb_network:
+    driver: bridge
